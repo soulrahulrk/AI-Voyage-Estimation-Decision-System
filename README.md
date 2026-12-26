@@ -375,3 +375,11 @@ GitHub: [Your GitHub Profile]
 LinkedIn: [Your LinkedIn Profile]
 
 For questions or collaboration: [Your Email]
+
+## Interactive browser demo
+
+[Open Voyage cost simulator](https://portfoliork-gamma.vercel.app/demos/voyage-estimation.html)
+
+Change a route or cost assumption to compare the project’s example shipping scenarios. Distances and rules are illustrative. All prices are in USD.
+
+Open [the standalone HTML file](browser-demo/index.html) locally to try it offline. It runs entirely in the browser without a server, account or API key.

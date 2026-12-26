@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voyage cost simulator · Rahul Kadyan</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--t:#80d8e8;--rule:#2d3040}
+body{background:radial-gradient(ellipse at 80% -20%,#292347,transparent 58%),#090a10;color:#f6f6fe;min-height:100vh;margin:0;font:16px/1.6 system-ui,sans-serif}
+main{width:min(1100px,89%);margin:auto;padding-bottom:65px}
+header,footer,.line{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header{height:82px;border-bottom:1px solid var(--rule)}
+a{color:inherit;text-decoration:none;font-size:15px}
+a:hover{color:var(--t);text-decoration:underline}
+h1{font-size:clamp(34px,5vw,66px);letter-spacing:-.06em;line-height:1.1;margin:12px 0 18px}
+p,footer{color:#b7bbcb;max-width:730px;margin:0}
+small{display:block;color:var(--t);font:12px/1.5 monospace;text-transform:uppercase;letter-spacing:.1em}
+main>small{margin-top:55px}
+section{display:grid;grid-template-columns:2fr 3fr;gap:21px;margin:34px 0}
+form,article{background:#12141ef2;border:1px solid var(--rule);border-radius:20px;padding:clamp(20px,3vw,34px);min-width:0;overflow-wrap:anywhere}
+article{background:linear-gradient(150deg,color-mix(in srgb,var(--t) 9%,#141522),#10111a)}
+label{display:block;font-size:14px;margin-top:16px;color:#d3d4e2}
+select,input,textarea,button{display:block;max-width:100%;width:100%;border-radius:9px;font:inherit;color:inherit;background:#0c0d15;border:1px solid #393948;padding:10px;margin-top:6px;accent-color:var(--t)}
+textarea{resize:vertical;min-height:165px;font:14px/1.6 monospace}
+input[type=range]{padding:0;margin:14px 0;cursor:ew-resize}
+button{cursor:pointer;background:var(--t);color:#10131a;font-weight:650;margin-top:20px}
+button:hover{filter:brightness(1.15)}
+h2{margin:10px 0 16px;letter-spacing:-.04em;font-size:clamp(24px,3vw,38px);line-height:1.25}
+.line{flex-wrap:wrap;border-top:1px solid #ffffff20;padding:12px 0;color:#c8cbd9;font-size:15px}
+b{color:var(--t)}
+.chart{width:100%;display:block;margin:22px 0;background:repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 25%)}
+footer{font-size:13px}
+@media(max-width:740px){section{grid-template-columns:1fr}main>small{margin-top:34px}header{height:66px}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="https://portfoliork-gamma.vercel.app/projects/voyage-estimation">← Case study</a><a href="https://github.com/soulrahulrk/AI-Voyage-Estimation-Decision-System">GitHub source ↗</a></header>
+<small>Interactive demo &nbsp; / &nbsp; Scenario planning</small><h1>Voyage cost simulator</h1>
+<p>Change a route or cost assumption to compare the project’s example shipping scenarios. Distances and rules are illustrative. All prices are in USD.</p>
+<section>
+<form><small>Voyage inputs</small><label>Route<select id="route"></select></label><label>Speed in knots<input required type="number" step="any" min="0.01" max="100000000" value="14" id="speed"></label><label>Tons per day<input required type="number" step="any" min="0.01" max="100000000" value="30" id="tons"></label><label>Fuel price per ton<input required type="number" step="any" min="0.01" max="100000000" value="540" id="price"></label><label>Port charges<input required type="number" step="any" min="0" max="100000000" value="25000" id="fees"></label><label>Freight income<input required type="number" step="any" min="0.01" max="100000000" value="180000" id="income"></label></form>
+<article aria-live="polite"><small>Estimated result</small><div id="results"></div></article>
+</section>
+<footer>Runs in your browser. Inputs stay on this device and reset on reload.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const form=document.querySelector('form');
+const data=[["Singapore → Shanghai", 2450], ["Singapore → Mumbai", 1920], ["Singapore → Rotterdam", 9800], ["Shanghai → Los Angeles", 5600], ["Shanghai → Seattle", 4800], ["New York → Rotterdam", 3600], ["New York → Hamburg", 3700], ["Houston → Rotterdam", 4700], ["Houston → Antwerp", 4800], ["Tokyo → Vancouver", 4200], ["Tokyo → Los Angeles", 4700], ["Sydney → Singapore", 3800], ["Cape Town → Singapore", 6000], ["Dubai → Rotterdam", 7000], ["Dubai → Mumbai", 1200], ["Santos → Houston", 4900], ["Santos → Rotterdam", 5800], ["Busan → Long Beach", 5500]];
+const results=$('results');
+function add(tag,text,parent=results){
+ const el=document.createElement(tag);
+ el.textContent=text;parent.append(el);return el;
+}
+function line(label,value){
+ const row=add('div','');row.className='line';
+ add('span',label,row);add('b',value,row);
+}
+function choices(id,labels){
+ labels.forEach((label,i)=>$(id).add(new Option(label,i)));
+}
+function plot(series,index){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 500 160');svg.setAttribute('class','chart');svg.setAttribute('aria-hidden','true');
+ const mx=Math.max(...series),mn=Math.min(...series);
+ const points=series.map((n,i)=>[8+484*i/Math.max(series.length-1,1),150-140*(n-mn)/(mx-mn||1)]);
+ const path=document.createElementNS(svg.namespaceURI,'polyline');
+ path.setAttribute('points',points.join(' '));path.setAttribute('stroke','var(--t)');path.setAttribute('stroke-width','2.5');path.setAttribute('fill','none');svg.append(path);
+ const dot=document.createElementNS(svg.namespaceURI,'circle');
+ dot.setAttribute('cx',points[index][0]);dot.setAttribute('cy',points[index][1]);dot.setAttribute('r','6');dot.setAttribute('fill','white');svg.append(dot);results.append(svg);
+}
+choices('route',data.map(r=>r[0]));
+function update(){
+ results.replaceChildren();
+ if(!form.checkValidity()){add('p','Enter positive values. Port charges may be zero.');return}
+const miles=data[+$('route').value][1],days=miles/(24*+$('speed').value),fuel=days*+$('tons').value*+$('price').value,fees=+$('fees').value,cost=fuel+fees,profit=+$('income').value-cost,pct=profit*100/cost;
+const money=x=>x.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+add('h2',money(profit)+' net');
+line('Distance',miles+' nm');line('Duration',days.toFixed(2)+' days');line('Fuel cost',money(fuel));line('Total expenses',money(cost));line('Return on expense',pct.toFixed(1)+'%');
+line('Profit zone',profit<0?'Loss':pct<5?'Low':pct<15?'Medium':'High');
+if(fuel/cost>.6)add('p','Fuel exceeds 60% of total expense.');if(fees/cost>.2)add('p','Port charges exceed 20% of total expense.');if(+$('speed').value>18)add('p','High-speed fuel warning.');
+}
+form.onsubmit=e=>e.preventDefault();
+form.oninput=update;
+update();
+</script>
+</body></html>
