@@ -192,3 +192,27 @@ input:user-invalid {
     font-size: 11px;
   }
 }
+
+.ocean .source {
+  padding: 12px 25px 18px;
+  display: grid;
+  gap: 5px;
+  background: #05243766;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.source a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #c7fff3;
+}
+.ocean .source span {
+  font-size: 12px;
+  font-weight: 500;
+}
+.ocean .source span:last-child {
+  color: #ccdee3;
+}
+.ocean > svg {
+  max-height: 206px;
+}

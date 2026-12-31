@@ -143,6 +143,14 @@ async function submitForm(evt) {
 
     setDecisionTag(data.final_decision);
     renderBanners(data.banners || []);
+    if(data.route_reference){
+      const link=document.createElement("a");
+      link.href=data.route_reference.source_url;
+      link.target="_blank";
+      link.rel="noopener noreferrer";
+      link.textContent=data.route_reference.via+" · "+data.route_reference.source+" ↗";
+      bannersEl.appendChild(link);
+    }
 
     if(data.needs_manual_distance || data.needs_manual_fuel_cost) return;
     const cur = currencySymbol[data.currency] || "";

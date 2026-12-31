@@ -12,9 +12,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from .decision_engine import DecisionEngineFailure, decision_engine, totals
 from .distance_tool import (
     DISTANCE_MAP,
+    ROUTES,
     DistanceToolFailure,
     calculate_distance,
     normalize_port,
+    route_details,
 )
 from .fuel_tool import FuelToolFailure, calculate_fuel_and_cost
 
@@ -58,6 +60,7 @@ class VoyageRequest(BaseModel):
 
 
 class VoyageResponse(BaseModel):
+    route_reference: dict | None = None
     distance_nm: float | None = None
     distance_source: Literal["manual", "catalog"] | None = None
     voyage_days: float | None = None
@@ -93,12 +96,7 @@ def health():
 
 @app.get("/routes")
 def routes():
-    return {
-        "routes": [
-            {"start_port": a, "end_port": b, "distance_nm": miles}
-            for (a, b), miles in DISTANCE_MAP.items()
-        ]
-    }
+    return {"routes": ROUTES}
 
 
 def run_with_retry(error, func, *args):
@@ -122,10 +120,11 @@ def estimate_voyage(payload: VoyageRequest):
                 DistanceToolFailure, calculate_distance, p.start_port, p.end_port
             )
             out.distance_source = "catalog"
+            out.route_reference = route_details(p.start_port, p.end_port)
         except DistanceToolFailure:
             out.needs_manual_distance = True
             out.banners.append(
-                "No route in the example catalog. Enter a distance in nautical miles."
+                "No published distance for this pair. Enter a distance in nautical miles."
             )
             return out
     try:

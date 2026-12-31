@@ -1,1 +1,931 @@
-[["Singapore → Shanghai", 2450], ["Singapore → Mumbai", 1920], ["Singapore → Rotterdam", 9800], ["Shanghai → Los Angeles", 5600], ["Shanghai → Seattle", 4800], ["New York → Rotterdam", 3600], ["New York → Hamburg", 3700], ["Houston → Rotterdam", 4700], ["Houston → Antwerp", 4800], ["Tokyo → Vancouver", 4200], ["Tokyo → Los Angeles", 4700], ["Sydney → Singapore", 3800], ["Cape Town → Singapore", 6000], ["Dubai → Rotterdam", 7000], ["Dubai → Mumbai", 1200], ["Santos → Houston", 4900], ["Santos → Rotterdam", 5800], ["Busan → Long Beach", 5500]]
+[
+  {
+    "start_port": "Singapore",
+    "end_port": "Shanghai",
+    "distance_nm": 2207,
+    "legs_nm": [
+      2207
+    ],
+    "via": "South China Sea · Taiwan Strait",
+    "source": "NIMA Pub. 151 · 11th ed. (2001) · pp. 102, 104",
+    "source_url": "https://www.marcon.com/library/resources/DBP/Worldports.pdf#page=102",
+    "waypoints": [
+      [
+        105,
+        2
+      ],
+      [
+        109,
+        8
+      ],
+      [
+        112,
+        14
+      ],
+      [
+        118,
+        22
+      ],
+      [
+        121,
+        26
+      ],
+      [
+        123,
+        31
+      ]
+    ]
+  },
+  {
+    "start_port": "Singapore",
+    "end_port": "Mumbai",
+    "distance_nm": 2441,
+    "legs_nm": [
+      2441
+    ],
+    "via": "Malacca Strait · south of Sri Lanka",
+    "source": "NIMA Pub. 151 · 11th ed. (2001) · pp. 15, 103",
+    "source_url": "https://www.marcon.com/library/resources/DBP/Worldports.pdf#page=15",
+    "waypoints": [
+      [
+        103.5,
+        1.2
+      ],
+      [
+        100,
+        4
+      ],
+      [
+        96,
+        6
+      ],
+      [
+        80,
+        5.5
+      ],
+      [
+        75,
+        7.5
+      ],
+      [
+        72,
+        15
+      ]
+    ]
+  },
+  {
+    "start_port": "Singapore",
+    "end_port": "Rotterdam",
+    "distance_nm": 8340,
+    "legs_nm": [
+      5035,
+      1943,
+      918,
+      444
+    ],
+    "via": "Port Said via Suez · Gibraltar · Ushant",
+    "source": "NIMA Pub. 151 · 11th ed. (2001) · pp. 103, 85, 108, 94",
+    "source_url": "https://www.marcon.com/library/resources/DBP/Worldports.pdf#page=103",
+    "waypoints": [
+      [
+        103.5,
+        1.2
+      ],
+      [
+        100,
+        4
+      ],
+      [
+        96,
+        6
+      ],
+      [
+        80,
+        5.5
+      ],
+      [
+        56,
+        12
+      ],
+      [
+        44,
+        12
+      ],
+      [
+        43.3,
+        12.6
+      ],
+      [
+        39,
+        20
+      ],
+      [
+        32.6,
+        30
+      ],
+      [
+        32.3,
+        31.3
+      ],
+      [
+        27,
+        34
+      ],
+      [
+        15,
+        36
+      ],
+      [
+        11,
+        37.4
+      ],
+      [
+        0,
+        37
+      ],
+      [
+        -5.75,
+        35.95
+      ],
+      [
+        -9.6,
+        36.5
+      ],
+      [
+        -10,
+        43.4
+      ],
+      [
+        -5.3,
+        48.5
+      ],
+      [
+        -2,
+        50
+      ],
+      [
+        1.5,
+        51
+      ],
+      [
+        3,
+        52
+      ]
+    ]
+  },
+  {
+    "start_port": "Shanghai",
+    "end_port": "Los Angeles",
+    "distance_nm": 5699,
+    "legs_nm": [
+      5699
+    ],
+    "via": "Tsugaru Strait",
+    "source": "NIMA Pub. 151 · 11th ed. (2001) · pp. 102",
+    "source_url": "https://www.marcon.com/library/resources/DBP/Worldports.pdf#page=102",
+    "waypoints": [
+      [
+        123,
+        31
+      ],
+      [
+        129.5,
+        34.5
+      ],
+      [
+        139,
+        41.5
+      ],
+      [
+        142,
+        41.5
+      ],
+      [
+        174,
+        47
+      ],
+      [
+        -153,
+        45
+      ],
+      [
+        -122,
+        33
+      ],
+      [
+        -118.4,
+        33
+      ]
+    ]
+  },
+  {
+    "start_port": "Shanghai",
+    "end_port": "Seattle",
+    "distance_nm": 5067,
+    "legs_nm": [
+      5067
+    ],
+    "via": "La Pérouse Strait · north of the Aleutians",
+    "source": "NIMA Pub. 151 · 11th ed. (2001) · pp. 102",
+    "source_url": "https://www.marcon.com/library/resources/DBP/Worldports.pdf#page=102",
+    "waypoints": [
+      [
+        123,
+        31
+      ],
+      [
+        129.5,
+        34.5
+      ],
+      [
+        140,
+        45.7
+      ],
+      [
+        145,
+        46
+      ],
+      [
+        158,
+        46
+      ],
+      [
+        175,
+        54
+      ],
+      [
+        -167,
+        55
+      ],
+      [
+        -164,
+        54
+      ],
+      [
+        -135,
+        49
+      ],
+      [
+        -124,
+        48.5
+      ]
+    ]
+  },
+  {
+    "start_port": "New York",
+    "end_port": "Rotterdam",
+    "distance_nm": 3391,
+    "legs_nm": [
+      2937,
+      454
+    ],
+    "via": "Bishop Rock · English Channel",
+    "source": "NIMA Pub. 151 · 11th ed. (2001) · pp. 70, 94",
+    "source_url": "https://www.marcon.com/library/resources/DBP/Worldports.pdf#page=70",
+    "waypoints": [
+      [
+        -72,
+        40
+      ],
+      [
+        -53,
+        43
+      ],
+      [
+        -6.58,
+        49.75
+      ],
+      [
+        -2,
+        50
+      ],
+      [
+        1.5,
+        51
+      ],
+      [
+        3,
+        52
+      ]
+    ]
+  },
+  {
+    "start_port": "New York",
+    "end_port": "Hamburg",
+    "distance_nm": 3654,
+    "legs_nm": [
+      2937,
+      717
+    ],
+    "via": "Bishop Rock · English Channel",
+    "source": "NIMA Pub. 151 · 11th ed. (2001) · pp. 70, 41",
+    "source_url": "https://www.marcon.com/library/resources/DBP/Worldports.pdf#page=70",
+    "waypoints": [
+      [
+        -72,
+        40
+      ],
+      [
+        -53,
+        43
+      ],
+      [
+        -6.58,
+        49.75
+      ],
+      [
+        -2,
+        50
+      ],
+      [
+        1.5,
+        51
+      ],
+      [
+        3,
+        52
+      ],
+      [
+        4,
+        54
+      ],
+      [
+        8,
+        54
+      ]
+    ]
+  },
+  {
+    "start_port": "Houston",
+    "end_port": "Rotterdam",
+    "distance_nm": 5058,
+    "legs_nm": [
+      47,
+      698,
+      3859,
+      454
+    ],
+    "via": "Galveston · Straits of Florida · Bishop Rock",
+    "source": "NIMA Pub. 151 · 11th ed. (2001) · pp. 44, 36, 14, 94",
+    "source_url": "https://www.marcon.com/library/resources/DBP/Worldports.pdf#page=44",
+    "waypoints": [
+      [
+        -94.7,
+        29.2
+      ],
+      [
+        -88,
+        25
+      ],
+      [
+        -82,
+        23.5
+      ],
+      [
+        -80,
+        24
+      ],
+      [
+        -79,
+        27
+      ],
+      [
+        -55,
+        39
+      ],
+      [
+        -6.58,
+        49.75
+      ],
+      [
+        -2,
+        50
+      ],
+      [
+        1.5,
+        51
+      ],
+      [
+        3,
+        52
+      ]
+    ]
+  },
+  {
+    "start_port": "Houston",
+    "end_port": "Antwerp",
+    "distance_nm": 5053,
+    "legs_nm": [
+      47,
+      698,
+      3859,
+      449
+    ],
+    "via": "Galveston · Straits of Florida · Bishop Rock",
+    "source": "NIMA Pub. 151 · 11th ed. (2001) · pp. 44, 36, 14, 5",
+    "source_url": "https://www.marcon.com/library/resources/DBP/Worldports.pdf#page=44",
+    "waypoints": [
+      [
+        -94.7,
+        29.2
+      ],
+      [
+        -88,
+        25
+      ],
+      [
+        -82,
+        23.5
+      ],
+      [
+        -80,
+        24
+      ],
+      [
+        -79,
+        27
+      ],
+      [
+        -55,
+        39
+      ],
+      [
+        -6.58,
+        49.75
+      ],
+      [
+        -2,
+        50
+      ],
+      [
+        1.5,
+        51
+      ],
+      [
+        3,
+        52
+      ]
+    ]
+  },
+  {
+    "start_port": "Tokyo",
+    "end_port": "Vancouver",
+    "distance_nm": 4272,
+    "legs_nm": [
+      10,
+      4262
+    ],
+    "via": "Yokohama · Active Pass",
+    "source": "NIMA Pub. 151 · 11th ed. (2001) · pp. 114, 125",
+    "source_url": "https://www.marcon.com/library/resources/DBP/Worldports.pdf#page=114",
+    "waypoints": [
+      [
+        139.7,
+        34.8
+      ],
+      [
+        142,
+        34.7
+      ],
+      [
+        172,
+        49
+      ],
+      [
+        -144,
+        50
+      ],
+      [
+        -124,
+        48.5
+      ]
+    ]
+  },
+  {
+    "start_port": "Tokyo",
+    "end_port": "Los Angeles",
+    "distance_nm": 4849,
+    "legs_nm": [
+      10,
+      4839
+    ],
+    "via": "Yokohama · North Pacific",
+    "source": "NIMA Pub. 151 · 11th ed. (2001) · pp. 114, 125",
+    "source_url": "https://www.marcon.com/library/resources/DBP/Worldports.pdf#page=114",
+    "waypoints": [
+      [
+        139.7,
+        34.8
+      ],
+      [
+        142,
+        34.7
+      ],
+      [
+        175,
+        45
+      ],
+      [
+        -145,
+        42
+      ],
+      [
+        -122,
+        33
+      ],
+      [
+        -118.4,
+        33
+      ]
+    ]
+  },
+  {
+    "start_port": "Sydney",
+    "end_port": "Singapore",
+    "distance_nm": 4138,
+    "legs_nm": [
+      1670,
+      881,
+      1587
+    ],
+    "via": "Torres Strait · Wetar Strait · Karimata Strait",
+    "source": "NIMA Pub. 151 · 11th ed. (2001) · pp. 111, 114, 103",
+    "source_url": "https://www.marcon.com/library/resources/DBP/Worldports.pdf#page=111",
+    "waypoints": [
+      [
+        155,
+        -30
+      ],
+      [
+        154,
+        -23
+      ],
+      [
+        146,
+        -15
+      ],
+      [
+        144,
+        -10.55
+      ],
+      [
+        142,
+        -10.55
+      ],
+      [
+        135,
+        -9
+      ],
+      [
+        126,
+        -8.3
+      ],
+      [
+        117,
+        -7
+      ],
+      [
+        110,
+        -5
+      ],
+      [
+        108,
+        -2
+      ],
+      [
+        105,
+        1
+      ]
+    ]
+  },
+  {
+    "start_port": "Cape Town",
+    "end_port": "Singapore",
+    "distance_nm": 5614,
+    "legs_nm": [
+      35,
+      5579
+    ],
+    "via": "Cape of Good Hope · Indian Ocean",
+    "source": "NIMA Pub. 151 · 11th ed. (2001) · pp. 22, 103",
+    "source_url": "https://www.marcon.com/library/resources/DBP/Worldports.pdf#page=22",
+    "waypoints": [
+      [
+        18.4,
+        -34.6
+      ],
+      [
+        20,
+        -35.3
+      ],
+      [
+        42,
+        -30
+      ],
+      [
+        72,
+        -13
+      ],
+      [
+        91,
+        4
+      ],
+      [
+        96,
+        6
+      ],
+      [
+        100,
+        4
+      ],
+      [
+        103.5,
+        1.2
+      ]
+    ]
+  },
+  {
+    "start_port": "Dubai",
+    "end_port": "Rotterdam",
+    "distance_nm": 6277.9,
+    "legs_nm": [
+      6277.9
+    ],
+    "via": "Jebel Ali · Hormuz · Suez Canal",
+    "source": "TrustedDocks · port-to-port reference",
+    "source_url": "https://routes.trusteddocks.com/distance/jebel-ali-to-rotterdam",
+    "waypoints": [
+      [
+        56.4,
+        26.6
+      ],
+      [
+        57,
+        25
+      ],
+      [
+        60,
+        23
+      ],
+      [
+        55,
+        16
+      ],
+      [
+        56,
+        12
+      ],
+      [
+        44,
+        12
+      ],
+      [
+        43.3,
+        12.6
+      ],
+      [
+        39,
+        20
+      ],
+      [
+        32.6,
+        30
+      ],
+      [
+        32.3,
+        31.3
+      ],
+      [
+        27,
+        34
+      ],
+      [
+        15,
+        36
+      ],
+      [
+        11,
+        37.4
+      ],
+      [
+        0,
+        37
+      ],
+      [
+        -5.75,
+        35.95
+      ],
+      [
+        -9.6,
+        36.5
+      ],
+      [
+        -10,
+        43.4
+      ],
+      [
+        -5.3,
+        48.5
+      ],
+      [
+        -2,
+        50
+      ],
+      [
+        1.5,
+        51
+      ],
+      [
+        3,
+        52
+      ]
+    ]
+  },
+  {
+    "start_port": "Dubai",
+    "end_port": "Mumbai",
+    "distance_nm": 1161.4,
+    "legs_nm": [
+      1161.4
+    ],
+    "via": "Jebel Ali · Hormuz · Nhava Sheva",
+    "source": "TrustedDocks · port-to-port reference",
+    "source_url": "https://routes.trusteddocks.com/distance/jebel-ali-to-nhava-sheva-mumbai",
+    "waypoints": [
+      [
+        56.4,
+        26.6
+      ],
+      [
+        57,
+        25
+      ],
+      [
+        60,
+        23
+      ],
+      [
+        68,
+        19
+      ]
+    ]
+  },
+  {
+    "start_port": "Santos",
+    "end_port": "Houston",
+    "distance_nm": 5544,
+    "legs_nm": [
+      4799,
+      698,
+      47
+    ],
+    "via": "Straits of Florida · Galveston",
+    "source": "NIMA Pub. 151 · 11th ed. (2001) · pp. 99, 36, 44",
+    "source_url": "https://www.marcon.com/library/resources/DBP/Worldports.pdf#page=99",
+    "waypoints": [
+      [
+        -45,
+        -25
+      ],
+      [
+        -39,
+        -23
+      ],
+      [
+        -34,
+        -13
+      ],
+      [
+        -34,
+        -5
+      ],
+      [
+        -47,
+        7
+      ],
+      [
+        -60,
+        19
+      ],
+      [
+        -72,
+        23
+      ],
+      [
+        -79,
+        27
+      ],
+      [
+        -80,
+        24
+      ],
+      [
+        -82,
+        23.5
+      ],
+      [
+        -88,
+        25
+      ],
+      [
+        -94.7,
+        29.2
+      ]
+    ]
+  },
+  {
+    "start_port": "Santos",
+    "end_port": "Rotterdam",
+    "distance_nm": 5446,
+    "legs_nm": [
+      5002,
+      444
+    ],
+    "via": "Ushant · English Channel",
+    "source": "NIMA Pub. 151 · 11th ed. (2001) · pp. 99, 94",
+    "source_url": "https://www.marcon.com/library/resources/DBP/Worldports.pdf#page=99",
+    "waypoints": [
+      [
+        -45,
+        -25
+      ],
+      [
+        -39,
+        -23
+      ],
+      [
+        -34,
+        -13
+      ],
+      [
+        -34,
+        -5
+      ],
+      [
+        -26,
+        14
+      ],
+      [
+        -14,
+        42
+      ],
+      [
+        -5.3,
+        48.5
+      ],
+      [
+        -2,
+        50
+      ],
+      [
+        1.5,
+        51
+      ],
+      [
+        3,
+        52
+      ]
+    ]
+  },
+  {
+    "start_port": "Busan",
+    "end_port": "Long Beach",
+    "distance_nm": 5229,
+    "legs_nm": [
+      5229
+    ],
+    "via": "North Pacific · Long Beach uses Los Angeles table",
+    "source": "NIMA Pub. 151 · 11th ed. (2001) · pp. 19, 58",
+    "source_url": "https://www.marcon.com/library/resources/DBP/Worldports.pdf#page=19",
+    "waypoints": [
+      [
+        129.5,
+        34.5
+      ],
+      [
+        139,
+        41.5
+      ],
+      [
+        142,
+        41.5
+      ],
+      [
+        174,
+        47
+      ],
+      [
+        -153,
+        45
+      ],
+      [
+        -122,
+        33
+      ],
+      [
+        -118.4,
+        33
+      ]
+    ]
+  }
+]

@@ -24,10 +24,11 @@ def estimate(**inputs):
 
 def test_happy_path():
     r = estimate()
-    assert r["total_fuel_cost"] == 118125
-    assert r["total_expense"] == 143125
-    assert r["net_profit"] == 36875
-    assert r["profit_percent"] == pytest.approx(36875 / 143125 * 100)
+    assert r["distance_nm"] == 2207
+    assert r["total_fuel_cost"] == 106408.93
+    assert r["total_expense"] == 131408.93
+    assert r["net_profit"] == 48591.07
+    assert r["profit_percent"] == pytest.approx(48591.07 / 131408.93 * 100)
     assert r["profit_zone"] == "HIGH" and r["final_decision"] == "GO WITH CAUTION"
     assert "FUEL_DOMINANT" in r["risk_flags"]
 
@@ -94,3 +95,18 @@ def test_fallbacks(monkeypatch):
 )
 def test_error(change):
     assert client.post("/estimate", json=example | change).status_code == 422
+
+
+def test_provenance_and_reversal():
+    rows = client.get("/routes").json()["routes"]
+    assert len({frozenset([r["start_port"], r["end_port"]]) for r in rows}) == 18
+    for row in rows:
+        r = estimate(start_port=row["end_port"], end_port=row["start_port"])
+        assert r["route_reference"]["source_url"].startswith("https://")
+        assert r["route_reference"]["legs_nm"] == row["legs_nm"][::-1]
+        assert r["distance_nm"] == sum(row["legs_nm"])
+        assert r["route_reference"]["waypoints"] == row["waypoints"][::-1]
+    assert estimate(manual_distance=100)["route_reference"] is None
+    assert estimate(start_port="Singapore", end_port="Nhava Sheva")["needs_manual_distance"]
+    assert estimate(start_port="Jebel Ali", end_port="Nhava Sheva")["distance_nm"] == 1161.4
+    assert estimate(start_port="Singapore", end_port="Rotterdam")["distance_nm"] == 8340

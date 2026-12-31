@@ -49,15 +49,13 @@ const extra = [
   ['manual_fuel_cost', 'Total fuel cost', '', '', 0.01, 1e12],
 ];
 const defaults = Object.fromEntries([...fields, ...extra].map(([k, , , v]) => [k, v]));
-const exampleRoutes = data.map(([name, distance_nm]) => {
-  const [start_port, end_port] = name.split(' → ');
-  return { start_port, end_port, distance_nm };
-});
-function World({ start, end }) {
+const exampleRoutes = data;
+function World({ start, end, via }) {
   const coords = [start, end].map((name) => (Object.hasOwn(ports, name) ? ports[name] : null));
-  const arc = coords.every(Boolean)
-    ? geoPath(proj)({ type: 'LineString', coordinates: coords })
-    : null;
+  const arc =
+    via && coords.every(Boolean)
+      ? geoPath(proj)({ type: 'LineString', coordinates: [coords[0], ...via, coords[1]] })
+      : null;
   return (
     <svg viewBox="0 0 800 330" role="img" aria-label={arc ? start + ' to ' + end : 'World map'}>
       <path d={path} fill="#327173" stroke="#45858a" strokeWidth=".55" />
@@ -99,7 +97,7 @@ function Summary({ result, currency, valid }) {
         </button>
       </div>
     );
-  if (!d) return <p role="status">Calculating voyage…</p>;
+  if (!d) return <p role="status">Calculating voyageâ€¦</p>;
   if (d.needs_manual_distance || d.needs_manual_fuel_cost)
     return <p role="alert">{d.banners.join(' ')}</p>;
   const loss = d.net_profit < 0;
@@ -112,7 +110,7 @@ function Summary({ result, currency, valid }) {
         </div>
         <span className={'tag ' + (loss ? 'loss' : '')}>
           {d.profit_percent == null ? 'Review' : d.profit_percent.toFixed(1) + '% return on cost'}
-          {loss ? ' · Loss' : ''}
+          {loss ? ' Â· Loss' : ''}
         </span>
       </div>
       <div className="grid stats">
@@ -123,11 +121,11 @@ function Summary({ result, currency, valid }) {
           ['Fuel used', d.total_fuel_used.toFixed(1) + ' t'],
           [
             'Fuel share',
-            d.fuel_percent_of_expense == null ? '—' : d.fuel_percent_of_expense.toFixed(1) + '%',
+            d.fuel_percent_of_expense == null ? 'â€”' : d.fuel_percent_of_expense.toFixed(1) + '%',
           ],
           [
             'Port share',
-            d.port_percent_of_expense == null ? '—' : d.port_percent_of_expense.toFixed(1) + '%',
+            d.port_percent_of_expense == null ? 'â€”' : d.port_percent_of_expense.toFixed(1) + '%',
           ],
         ].map(([k, v]) => (
           <div key={k}>
@@ -187,6 +185,8 @@ export default function App() {
       : manual
         ? null
         : selected.distance_nm);
+  const reference = manual || values.manual_distance !== '' ? null : selected;
+  const legs = reference ? (flip ? [...reference.legs_nm].reverse() : reference.legs_nm) : [];
   function field([id, label, suffix, , min, max]) {
     const optional = id.startsWith('manual_') && !(manual && id === 'manual_distance');
     return (
@@ -253,7 +253,7 @@ export default function App() {
             >
               {list.map(({ start_port: a, end_port: b }, i) => (
                 <option key={i} value={i}>
-                  {(flip ? [b, a] : [a, b]).join(' → ')}
+                  {(flip ? [b, a] : [a, b]).join(' â†’ ')}
                 </option>
               ))}
               <option value="custom">Custom route</option>
@@ -286,7 +286,7 @@ export default function App() {
             <small>Leave blank to calculate. Changing route clears overrides.</small>
           </details>
           <small>
-            Illustrative distances and constant fuel burn. Currency changes the unit only. For cost
+            Published distances and constant fuel burn. Currency changes the unit only. For cost
             comparisons only, never for navigation or safety decisions.
           </small>
           {routes.error && (
@@ -308,12 +308,40 @@ export default function App() {
               </b>
               <span>{miles > 0 ? miles.toLocaleString('en-US') + ' nm' : 'Enter distance'}</span>
             </div>
-            <World start={start} end={end} />
+            <World
+              start={start}
+              end={end}
+              via={
+                reference ? (flip ? [...reference.waypoints].reverse() : reference.waypoints) : null
+              }
+            />
+            <div className="source">
+              {reference ? (
+                <>
+                  <b>{flip ? reference.via.split(' · ').reverse().join(' · ') : reference.via}</b>
+                  <span>
+                    {legs.length > 1
+                      ? legs.map((n) => n.toLocaleString('en-US')).join(' + ') + ' = '
+                      : ''}
+                    {miles.toLocaleString('en-US')} nm ·{' '}
+                    {Math.round(miles * 1.852).toLocaleString('en-US')} km
+                  </span>
+                  <a href={reference.source_url} target="_blank" rel="noopener noreferrer">
+                    {reference.source} ↗
+                  </a>
+                  <span>
+                    Schematic route · Historical or modeled reference, no live vessel tracking
+                  </span>
+                </>
+              ) : (
+                <b>Manual distance · No published route used</b>
+              )}
+            </div>
           </div>
           <section className="panel" aria-live="polite" aria-busy={estimate.pending}>
             {isFile ? (
               <a className="btn" href={liveUrl}>
-                Open the live planner ↗
+                Open the live planner â†—
               </a>
             ) : (
               <Summary valid={valid} result={estimate} currency={currency} />
