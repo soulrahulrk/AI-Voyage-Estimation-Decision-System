@@ -1,43 +1,45 @@
-"""
-Distance calculation tool using predefined realistic routes.
-"""
-
-from typing import Dict
+"""Illustrative port-to-port distances in nautical miles, valid both ways."""
 
 
 class DistanceToolFailure(Exception):
-    """Raised when the distance lookup fails."""
+    """The example route catalog does not contain the requested pair."""
 
 
-def _route_key(start_port: str, end_port: str) -> str:
-    return f"{start_port.strip().lower()}->{end_port.strip().lower()}"
+def normalize_port(value: str) -> str:
+    return " ".join(value.split())
 
 
-# Distances in nautical miles between common routes (illustrative but realistic)
-DISTANCE_MAP: Dict[str, float] = {
-    _route_key("Singapore", "Shanghai"): 2450,
-    _route_key("Singapore", "Mumbai"): 1920,
-    _route_key("Singapore", "Rotterdam"): 9800,
-    _route_key("Shanghai", "Los Angeles"): 5600,
-    _route_key("Shanghai", "Seattle"): 4800,
-    _route_key("New York", "Rotterdam"): 3600,
-    _route_key("New York", "Hamburg"): 3700,
-    _route_key("Houston", "Rotterdam"): 4700,
-    _route_key("Houston", "Antwerp"): 4800,
-    _route_key("Tokyo", "Vancouver"): 4200,
-    _route_key("Tokyo", "Los Angeles"): 4700,
-    _route_key("Sydney", "Singapore"): 3800,
-    _route_key("Cape Town", "Singapore"): 6000,
-    _route_key("Dubai", "Rotterdam"): 7000,
-    _route_key("Dubai", "Mumbai"): 1200,
-    _route_key("Santos", "Houston"): 4900,
-    _route_key("Santos", "Rotterdam"): 5800,
-    _route_key("Busan", "Long Beach"): 5500,
+# Single source for the route picker and the lookup, in display order.
+DISTANCE_MAP = {
+    ("Singapore", "Shanghai"): 2450,
+    ("Singapore", "Mumbai"): 1920,
+    ("Singapore", "Rotterdam"): 9800,
+    ("Shanghai", "Los Angeles"): 5600,
+    ("Shanghai", "Seattle"): 4800,
+    ("New York", "Rotterdam"): 3600,
+    ("New York", "Hamburg"): 3700,
+    ("Houston", "Rotterdam"): 4700,
+    ("Houston", "Antwerp"): 4800,
+    ("Tokyo", "Vancouver"): 4200,
+    ("Tokyo", "Los Angeles"): 4700,
+    ("Sydney", "Singapore"): 3800,
+    ("Cape Town", "Singapore"): 6000,
+    ("Dubai", "Rotterdam"): 7000,
+    ("Dubai", "Mumbai"): 1200,
+    ("Santos", "Houston"): 4900,
+    ("Santos", "Rotterdam"): 5800,
+    ("Busan", "Long Beach"): 5500,
+}
+
+_LOOKUP = {
+    frozenset((origin.casefold(), target.casefold())): miles
+    for (origin, target), miles in DISTANCE_MAP.items()
 }
 
 
 def calculate_distance(start_port: str, end_port: str) -> float:
-    key = _route_key(start_port, end_port)
-    if key not in DISTANCE_MAP:
-        raise DistanceToolFailure("Distance Tool Failure")
-    return DISTANCE_MAP[key]
+    key = frozenset(normalize_port(p).casefold() for p in (start_port, end_port))
+    try:
+        return _LOOKUP[key]
+    except KeyError:
+        raise DistanceToolFailure("No distance available for this pair") from None

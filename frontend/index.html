@@ -17,7 +17,7 @@
         <h1>Voyage planner</h1>
         <p class="lede">Estimate fuel costs, compare expenses with freight income and see which conditions affect your margin.</p>
       </div>
-      <div class="pill">Local scenario planner</div>
+      <div class="pill">Illustrative distances · Cost comparison only</div>
     </header>
 
     <main class="grid">
@@ -29,34 +29,38 @@
           </div>
           <button id="resetBtn" class="ghost">Reset</button>
         </div>
-        <form id="voyageForm" novalidate>
+        <form id="voyageForm">
           <div class="form-grid">
             <label>Start Port
-              <input type="text" name="start_port" required />
+              <input type="text" name="start_port" value="Singapore" required />
               <span class="error"></span>
             </label>
             <label>End Port
-              <input type="text" name="end_port" required />
+              <input type="text" name="end_port" value="Shanghai" required />
               <span class="error"></span>
             </label>
             <label>Speed (knots)
-              <input type="number" step="0.1" name="speed" required />
+              <input type="number" step="0.1" name="speed" value="14" required />
               <span class="error"></span>
             </label>
             <label>Fuel Consumption (tons/day)
-              <input type="number" step="0.1" name="fuel_consumption" required />
+              <input type="number" step="0.1" name="fuel_consumption" value="30" required />
               <span class="error"></span>
             </label>
-            <label>Fuel Price ($ per ton)
-              <input type="number" step="0.01" name="fuel_price" required />
+            <label>Fuel Price per ton
+              <input type="number" step="0.01" name="fuel_price" value="540" required />
               <span class="error"></span>
             </label>
-            <label>Port Charges ($)
-              <input type="number" step="0.01" name="port_charges" required />
+            <label>Port Charges
+              <input type="number" step="0.01" name="port_charges" value="25000" required />
               <span class="error"></span>
             </label>
-            <label>Freight Income ($)
-              <input type="number" step="0.01" name="freight_income" required />
+            <label>Freight Income
+              <input type="number" step="0.01" name="freight_income" value="180000" required />
+              <span class="error"></span>
+            </label>
+            <label>Other costs
+              <input type="number" step="0.01" name="other_costs" value="0" required />
               <span class="error"></span>
             </label>
             <label>Currency
@@ -68,14 +72,16 @@
             </label>
           </div>
 
-          <div id="manualInputs" class="manual hidden">
-            <p class="eyebrow">Manual Overrides</p>
+          <div id="manualInputs" class="manual">
+            <p class="eyebrow">Overrides · Leave blank to calculate</p>
             <div class="manual-grid">
               <label>Manual Distance (NM)
                 <input type="number" step="0.1" name="manual_distance" />
+                <span class="error"></span>
               </label>
-              <label>Manual Fuel Cost ($)
+              <label>Manual Fuel Cost
                 <input type="number" step="0.01" name="manual_fuel_cost" />
+                <span class="error"></span>
               </label>
             </div>
           </div>

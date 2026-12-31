@@ -1,6 +1,6 @@
 const form = document.getElementById("voyageForm");
 const bannersEl = document.getElementById("banners");
-const manualInputs = document.getElementById("manualInputs");
+
 const decisionTag = document.getElementById("decisionTag");
 const keyNumbers = document.getElementById("keyNumbers");
 const decisionStats = document.getElementById("decisionStats");
@@ -71,7 +71,7 @@ function validateForm(data) {
     "speed",
     "fuel_consumption",
     "fuel_price",
-    "port_charges",
+    "port_charges", "other_costs",
     "freight_income",
     "manual_distance",
     "manual_fuel_cost",
@@ -91,13 +91,13 @@ function validateForm(data) {
 
     if (numericRules.includes(key) && val !== "" && val !== null) {
       const num = Number(val);
-      if (Number.isNaN(num)) return;
+      if (!Number.isFinite(num)) { valid = false; errorEl.textContent = "Enter a number"; return; }
       if (num < 0) {
         errorEl.textContent = "Must be non-negative";
         valid = false;
       }
-      if (key === "fuel_price" && num === 0) {
-        errorEl.textContent = "Fuel price cannot be zero";
+      if (["speed","fuel_consumption","fuel_price","manual_distance","manual_fuel_cost"].includes(key) && num === 0) {
+        errorEl.textContent = "Enter a positive value";
         valid = false;
       }
     }
@@ -114,7 +114,7 @@ async function submitForm(evt) {
   const payload = Object.fromEntries(formData.entries());
 
   // Convert numbers
-  ["speed", "fuel_consumption", "fuel_price", "port_charges", "freight_income", "manual_distance", "manual_fuel_cost"].forEach((k) => {
+  ["speed", "fuel_consumption", "fuel_price", "port_charges", "other_costs", "freight_income", "manual_distance", "manual_fuel_cost"].forEach((k) => {
     if (payload[k] === "") payload[k] = null;
     else payload[k] = Number(payload[k]);
   });
@@ -126,23 +126,25 @@ async function submitForm(evt) {
   submitBtn.textContent = "Estimating...";
 
   try {
-    const res = await fetch("http://localhost:8000/estimate", {
+    const res = await fetch(location.pathname.startsWith("/classic/") ? "/estimate" : "http://localhost:8000/estimate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
 
     if (!res.ok) {
-      setDecisionTag("Server error");
-      renderBanners(["Server error. Check backend logs."]);
+      setDecisionTag("Check inputs");
+      const detail = (await res.json()).detail;
+      renderBanners(Array.isArray(detail) ? detail.map(e => e.loc.slice(1).join(" ") + " " + e.msg) : ["Request failed. Check your entries."]);
       return;
     }
 
     const data = await res.json();
-    manualInputs.classList.toggle("hidden", !(data.needs_manual_distance || data.needs_manual_fuel_cost));
+
     setDecisionTag(data.final_decision);
     renderBanners(data.banners || []);
 
+    if(data.needs_manual_distance || data.needs_manual_fuel_cost) return;
     const cur = currencySymbol[data.currency] || "";
 
     keyNumbers.innerHTML = "";
@@ -161,6 +163,7 @@ async function submitForm(evt) {
 
     decisionStats.innerHTML = "";
     [
+      ["Other % of Expense", formatNumber(data.other_percent_of_expense) + "%"],
       ["Profit Zone", data.profit_zone || "-"],
       ["Fuel % of Expense", `${formatNumber(data.fuel_percent_of_expense)}%`],
       ["Port % of Expense", `${formatNumber(data.port_percent_of_expense)}%`],
@@ -176,7 +179,7 @@ async function submitForm(evt) {
     renderList(risksEl, data.risk_flags || []);
   } catch (err) {
     setDecisionTag("Request failed");
-    renderBanners(["Could not reach backend. Ensure uvicorn is running on :8000"]);
+    renderBanners(["Could not reach backend. Please retry"]);
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = "Estimate Voyage";
@@ -186,7 +189,7 @@ async function submitForm(evt) {
 form.addEventListener("submit", submitForm);
 resetBtn.addEventListener("click", () => {
   form.reset();
-  manualInputs.classList.add("hidden");
+
   clearLists();
   setDecisionTag("Awaiting input");
 });

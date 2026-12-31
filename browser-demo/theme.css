@@ -120,3 +120,75 @@
 .ocean .between .flex {
   flex-wrap: wrap;
 }
+
+.costs label:last-child {
+  grid-column: auto;
+}
+.costs .field {
+  padding-left: 10px;
+}
+.reverse,
+summary {
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 14px;
+  padding-block: 5px;
+}
+.reverse {
+  gap: 6px;
+}
+details .costs {
+  margin: 12px 0;
+}
+.tag select {
+  font-size: 14px;
+  padding: 7px 5px;
+}
+.notes {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.notes .flex {
+  flex-wrap: wrap;
+}
+.notes small.flex {
+  flex-wrap: nowrap;
+}
+.ocean b {
+  overflow-wrap: anywhere;
+}
+.planner {
+  grid-template-columns: minmax(350px, 0.95fr) minmax(0, 1.55fr);
+}
+input:user-invalid {
+  border-color: #af400b;
+}
+@media (max-width: 940px) {
+  .planner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ocean > svg {
+    min-height: 135px;
+  }
+  .panel {
+    padding: 16px;
+  }
+  .costs label {
+    font-size: 13px;
+  }
+  .costs input.field {
+    font-size: 14px;
+    padding-right: 35px;
+  }
+  .costs small {
+    right: 6px;
+    font-size: 11px;
+  }
+}

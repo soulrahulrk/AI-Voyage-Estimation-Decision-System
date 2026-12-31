@@ -1,6 +1,4 @@
 @echo off
 cd /d "%~dp0frontend"
-echo Starting Frontend Server on http://localhost:5500
-echo Press Ctrl+C to stop the server
-python -m http.server 5500
-pause
+echo Original form on http://localhost:5500. Start the API with start_backend.bat first.
+python -m http.server 5500 --bind 127.0.0.1

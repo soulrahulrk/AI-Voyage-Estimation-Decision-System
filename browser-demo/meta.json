@@ -1,1 +1,7 @@
-{"id": "voyage-estimation", "repo": "AI-Voyage-Estimation-Decision-System", "font": "manrope", "title": "Voyage \u00b7 Cost planner"}
+{
+  "id": "voyage-estimation",
+  "repo": "AI-Voyage-Estimation-Decision-System",
+  "font": "manrope",
+  "title": "Voyage \u00b7 Cost planner",
+  "service": "voyage"
+}

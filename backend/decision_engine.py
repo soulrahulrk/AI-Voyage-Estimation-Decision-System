@@ -1,21 +1,18 @@
-"""
-Decision engine for voyage profitability.
-Implements rule-based decision logic with profit zones and risk assessment.
-"""
+"""Business rules for the Voyage scenario calculator."""
 
-from typing import Dict, List, Optional
+from decimal import Decimal
+from math import isfinite
 
 
 class DecisionEngineFailure(Exception):
     """Raised when the decision engine cannot complete."""
 
 
-# Decision thresholds (configurable constants)
-PROFIT_HIGH_THRESH = 15.0  # >= 15% = HIGH profit zone
-PROFIT_MEDIUM_THRESH = 5.0  # 5-15% = MEDIUM profit zone
-FUEL_DOMINANT_THRESH = 60.0  # > 60% = fuel dominates expense
-PORT_HEAVY_THRESH = 20.0  # > 20% = port-heavy route
-HIGH_SPEED_THRESH = 18.0  # > 18 knots = high fuel burn warning
+PROFIT_HIGH_THRESH = 15.0
+PROFIT_MEDIUM_THRESH = 5.0
+FUEL_DOMINANT_THRESH = 60.0
+PORT_HEAVY_THRESH = 20.0
+HIGH_SPEED_THRESH = 18.0
 
 
 def decide_voyage(
@@ -23,103 +20,85 @@ def decide_voyage(
     total_expense: float,
     fuel_cost: float,
     port_charges: float,
-    speed_knots: Optional[float] = None,
-) -> Dict[str, object]:
-    """
-    Core decision engine for voyage profitability and risk assessment.
-    
-    Args:
-        profit: Net profit (Freight Income - Total Expense)
-        total_expense: Total voyage expense (Fuel Cost + Port Charges)
-        fuel_cost: Total fuel cost
-        port_charges: Total port charges
-        speed_knots: Optional vessel speed for high-speed warnings
-    
-    Returns:
-        Dictionary with profit_zone, final_decision, risk_flags, suggestions, and percentages
-    """
-    suggestions: List[str] = []
-    risk_flags: List[str] = []
-    
-    # Handle invalid inputs
-    if total_expense <= 0 or profit is None or fuel_cost < 0 or port_charges < 0:
+    speed_knots: float | None = None,
+) -> dict:
+    """Classify return on expense, then apply the cost concentration rules."""
+    amounts = (profit, total_expense, fuel_cost, port_charges)
+    if (
+        any(x is None or not isfinite(x) for x in amounts)
+        or total_expense <= 0
+        or fuel_cost < 0
+        or port_charges < 0
+    ):
         return {
             "net_profit": profit,
-            "profit_percent": 0.0,
-            "profit_zone": "LOSS",
-            "fuel_percent_of_expense": 0.0,
-            "port_percent_of_expense": 0.0,
+            "profit_percent": None,
+            "profit_zone": None,
+            "fuel_percent_of_expense": None,
+            "port_percent_of_expense": None,
             "decision": "MANUAL_REVIEW",
             "suggestions": ["Inputs invalid or incomplete. Please review voyage parameters."],
             "risk_flags": ["INVALID_INPUT"],
         }
-    
-    # Calculate percentages
-    profit_pct = (profit / total_expense) * 100
-    fuel_pct = (fuel_cost / total_expense) * 100
-    port_pct = (port_charges / total_expense) * 100
-    
-    # Step 1: Determine profit zone based on profit percentage
-    if profit < 0:
-        profit_zone = "LOSS"
+
+    # Compare unrounded percentages. Decimal prevents floating point noise at
+    # exact break-even, 5%, 15%, and the two concentration boundaries.
+    net, expense, fuel, ports = (Decimal(str(x)) for x in amounts)
+    profit_pct = net * 100 / expense
+    fuel_pct = fuel * 100 / expense
+    port_pct = ports * 100 / expense
+    suggestions = []
+    flags = []
+
+    if net < 0:
+        zone, decision = "LOSS", "DO NOT SAIL"
+        flags.append("Voyage loss expected")
+        suggestions.append("Review this loss-making scenario and the freight needed to break even.")
     elif profit_pct >= PROFIT_HIGH_THRESH:
-        profit_zone = "HIGH"
+        zone, decision = "HIGH", "STRONG GO"
     elif profit_pct >= PROFIT_MEDIUM_THRESH:
-        profit_zone = "MEDIUM"
+        zone, decision = "MEDIUM", "GO WITH CAUTION"
     else:
-        profit_zone = "LOW"
-    
-    # Step 2: Determine base decision from profit zone
-    if profit < 0:
-        final_decision = "DO NOT SAIL"
-        risk_flags.append("Voyage loss expected")
-        suggestions.append("Cancel or renegotiate this voyage; it is currently loss-making.")
-    else:
-        # Profit >= 0, determine base decision
-        if profit_zone == "HIGH":
-            final_decision = "STRONG GO"
-        elif profit_zone == "MEDIUM":
-            final_decision = "GO WITH CAUTION"
-        else:  # LOW
-            final_decision = "RISKY"
-            risk_flags.append("LOW_MARGIN")
-            suggestions.append("Negotiate higher freight or reduce costs; margin is too thin.")
-        
-        # Step 3: Apply risk rules (downgrades only, never to DO NOT SAIL unless profit < 0)
-        
-        # Rule 1: Fuel dominance (> 60%)
-        if fuel_pct > FUEL_DOMINANT_THRESH:
-            risk_flags.append("FUEL_DOMINANT")
-            suggestions.append("Reduce speed or improve fuel plan to lower fuel share of expense.")
-            
-            # Downgrade STRONG GO → GO WITH CAUTION
-            if final_decision == "STRONG GO":
-                final_decision = "GO WITH CAUTION"
-        
-        # Rule 2: Port-heavy route (> 20%)
-        if port_pct > PORT_HEAVY_THRESH:
-            risk_flags.append("PORT_HEAVY_ROUTE")
-            suggestions.append("Consider alternate port or negotiate lower port charges.")
-            
-            # Downgrade STRONG GO → GO WITH CAUTION
-            if final_decision == "STRONG GO":
-                final_decision = "GO WITH CAUTION"
-        
-        # Rule 3: High speed warning (> 18 knots)
-        if speed_knots and speed_knots > HIGH_SPEED_THRESH:
-            risk_flags.append("HIGH_SPEED_FUEL_BURN")
-            suggestions.append("High speed detected; consider slow steaming to reduce fuel costs.")
-    
+        zone, decision = "LOW", "RISKY"
+        flags.append("LOW_MARGIN")
+        suggestions.append("Test how a change in freight or costs affects the narrow return.")
+
+    if fuel_pct > FUEL_DOMINANT_THRESH:
+        flags.append("FUEL_DOMINANT")
+        suggestions.append(
+            "Fuel accounts for over 60% of expense. Compare alternative fuel prices."
+        )
+    if port_pct > PORT_HEAVY_THRESH:
+        flags.append("PORT_HEAVY_ROUTE")
+        suggestions.append("Port charges exceed 20% of expense. Review the assumed fees.")
+    if decision == "STRONG GO" and flags:
+        decision = "GO WITH CAUTION"
+    if speed_knots is not None and speed_knots > HIGH_SPEED_THRESH:
+        flags.append("HIGH_SPEED_FUEL_BURN")
+        suggestions.append(
+            "Compare slow steaming with a revised daily burn rate. Speed alone does not change daily fuel consumption in this model."
+        )
+
     return {
-        "net_profit": profit,
-        "profit_percent": profit_pct,
-        "profit_zone": profit_zone,
-        "fuel_percent_of_expense": fuel_pct,
-        "port_percent_of_expense": port_pct,
-        "decision": final_decision,
+        "net_profit": float(net),
+        "profit_percent": float(profit_pct),
+        "profit_zone": zone,
+        "fuel_percent_of_expense": float(fuel_pct),
+        "port_percent_of_expense": float(port_pct),
+        "decision": decision,
         "suggestions": suggestions,
-        "risk_flags": risk_flags,
+        "risk_flags": flags,
     }
+
+
+def totals(
+    fuel_cost: float, port_charges: float, freight_income: float, other_costs: float
+) -> tuple[float, float]:
+    fuel, ports, income, other = (
+        Decimal(str(x)) for x in (fuel_cost, port_charges, freight_income, other_costs)
+    )
+    expense = fuel + ports + other
+    return float(expense), float(income - expense)
 
 
 def decision_engine(
@@ -127,19 +106,12 @@ def decision_engine(
     port_charges: float,
     freight_income: float,
     speed_knots: float,
-) -> Dict[str, object]:
-    """
-    Legacy wrapper for decide_voyage to maintain API compatibility.
-    Calculates profit and total expense, then calls decide_voyage.
-    """
-    if fuel_cost < 0 or port_charges < 0 or freight_income <= 0:
-        raise DecisionEngineFailure("Decision Engine Failure")
-    
-    total_expense = fuel_cost + port_charges
-    
-    if total_expense <= 0:
-        raise DecisionEngineFailure("Decision Engine Failure")
-    
-    profit = freight_income - total_expense
-    
-    return decide_voyage(profit, total_expense, fuel_cost, port_charges, speed_knots)
+    other_costs: float = 0,
+) -> dict:
+    costs = (fuel_cost, port_charges, freight_income, other_costs)
+    if any(not isfinite(x) or x < 0 for x in costs):
+        raise DecisionEngineFailure("Amounts must be nonnegative and finite.")
+    expense, profit = totals(*costs)
+    if expense <= 0:
+        raise DecisionEngineFailure("Return cannot be computed on zero expense.")
+    return decide_voyage(profit, expense, fuel_cost, port_charges, speed_knots)
