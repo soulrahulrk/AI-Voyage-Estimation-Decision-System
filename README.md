@@ -1,6 +1,6 @@
 # Voyage Estimation & Decision System
 
-[Open the planner](https://portfoliork-gamma.vercel.app/demos/voyage-estimation.html) · [FastAPI entry point](backend/main.py) · [Cost rules](backend/decision_engine.py)
+[Open the planner](https://voyage-planner-rk.vercel.app/) · [Try the API](https://voyage-planner-rk.vercel.app/docs) · [FastAPI entry point](backend/main.py) · [Cost rules](backend/decision_engine.py)
 
 Compare freight income with fuel, port charges and other expenses for a single voyage. The planner shows where the money goes and which assumptions drive a warning. It is a deterministic scenario calculator. The route catalog contains illustrative distances. The map connects ports for orientation only. Do not use this project for navigation or operational safety decisions.
 
